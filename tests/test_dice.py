@@ -2,12 +2,12 @@ from unittest.mock import patch
 from dndgame.dice import roll, roll_with_advantage, roll_with_disadvantage
 
 
-def test_roll():
+def test_roll() -> None:
     """Test basic dice rolling with mocked random values."""
     with patch(
         "random.randint", return_value=4
     ):  # random.randint will return 4 when called in this context
-        result = roll(6, 1)
+        result: int = roll(6, 1)
         assert result == 4
 
     with patch(
@@ -26,12 +26,12 @@ def test_roll():
         assert result == 2
 
 
-def test_roll_with_advantage():
+def test_roll_with_advantage() -> None:
     """Test advantage rolls (take highest of two)."""
     with patch(
         "random.randint", side_effect=[3, 5]
     ):  # random.randint will first return 3, then 5 when called in this context
-        result = roll_with_advantage(20)
+        result: int = roll_with_advantage(20)
         assert result == 5  # 5 is the highest of the two rolls
 
     with patch(
@@ -41,12 +41,12 @@ def test_roll_with_advantage():
         assert result == 6  # 6 is the highest of the two rolls
 
 
-def test_roll_with_disadvantage():
+def test_roll_with_disadvantage() -> None:
     """Test disadvantage rolls (take lowest of two)."""
     with patch(
         "random.randint", side_effect=[3, 5]
     ):  # random.randint will first return 3, then 5 when called in this context
-        result = roll_with_disadvantage(20)
+        result: int = roll_with_disadvantage(20)
         assert result == 3  # 3 is the lowest of the two rolls
 
     with patch(

@@ -2,36 +2,36 @@ from dndgame.character import Character
 from dndgame.dice import roll
 
 
-def create_character():
+def create_character() -> Character:
     print("Welcome to D&D Adventure!")
-    name = input("Enter your character's name: ")
+    name: str = input("Enter your character's name: ")
 
     print("\nChoose your race:")
     print("1. Human (+1 to all stats)")
     print("2. Elf (+2 DEX)")
     print("3. Dwarf (+2 CON)")
-    race_choice = input("Enter choice (1-3): ")
+    race_choice: str = input("Enter choice (1-3): ")
     print("\n")
-    race = ["Human", "Elf", "Dwarf"][int(race_choice) - 1]
+    race: str = ["Human", "Elf", "Dwarf"][int(race_choice) - 1]
 
-    character = Character(name, race, 10)
+    character: Character = Character(name, race, 10)
     character.roll_stats()
     character.apply_racial_bonuses()
     return character
 
 
-def display_character(character):
+def display_character(character: Character) -> None:
     print(f"\n{character.name} the {character.race}")
     print("\nStats:")
     for stat, value in character.stats.items():
-        modifier = character.get_modifier(stat)
+        modifier: int = character.get_modifier(stat)
         print(f"{stat}: {value} ({'+' if modifier >= 0 else ''}{modifier})")
     print(f"\nHP: {character.hp}")
 
 
-def simple_combat(player):
+def simple_combat(player: Character) -> bool:
     print("\nA goblin appears!")
-    goblin_hp = 5
+    goblin_hp: int = 5
 
     while goblin_hp > 0:
         print(f"\nGoblin HP: {goblin_hp}")
@@ -40,11 +40,11 @@ def simple_combat(player):
         print("2. Run away")
         print()
 
-        choice = input("What do you do? ")
+        choice: str = input("What do you do? ")
         if choice == "1":
-            attack = roll(20, 1)
+            attack: int = roll(20, 1)
             if attack >= 10:
-                damage = roll(4, 1)
+                damage: int = roll(4, 1)
                 goblin_hp -= damage
                 print(f"You hit for {damage} damage!")
             else:
@@ -55,8 +55,8 @@ def simple_combat(player):
     return True
 
 
-def main():
-    player = create_character()
+def main() -> None:
+    player: Character = create_character()
 
     while True:
         print("\nWhat would you like to do?")
@@ -64,10 +64,10 @@ def main():
         print("2. View character")
         print("3. Quit")
 
-        choice = input("Enter choice (1-3): ")
+        choice: str = input("Enter choice (1-3): ")
 
         if choice == "1":
-            victory = simple_combat(player)
+            victory: bool = simple_combat(player)
             if victory:
                 print("You defeated the goblin!")
             else:
