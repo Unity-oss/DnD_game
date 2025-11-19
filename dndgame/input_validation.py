@@ -176,8 +176,9 @@ def get_valid_menu_choice(
             else:
                 if option_labels:
                     print(f"Please choose a valid option (1-{num_options}):")
-                    for i, label in enumerate(option_labels, 1):
-                        print(f"  {i}. {label}")
+                    # Use enumerate and join for functional approach to printing options
+                    options_text = '\\n'.join(f"  {i}. {label}" for i, label in enumerate(option_labels, 1))
+                    print(options_text)
                 else:
                     print(f"Please enter a number between 1 and {num_options}.")
         except ValueError:

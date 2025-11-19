@@ -9,6 +9,11 @@ from dndgame.character import Character
 from dndgame.dice import roll
 from dndgame.races import get_race_names, get_race
 from dndgame.input_validation import get_valid_string, get_valid_menu_choice, get_valid_choice
+from dndgame.combat import Combat
+from dndgame.enemy import Goblin
+from dndgame.adventure import create_quick_adventure, create_custom_adventure
+from dndgame.weapons import WEAPON_CATALOG
+from dndgame.magic import SPELL_CATALOG
 
 
 def create_character() -> Character:
@@ -39,13 +44,14 @@ def create_character() -> Character:
         max_length=50
     )
 
-    print("\nChoose your race:")
+    print("\\nChoose your race:")
     
-    # Dynamically generate race options from configuration
+    # Dynamically generate race options from configuration using functional approach
     race_names = get_race_names()
-    for i, race_name in enumerate(race_names, 1):
-        race_config = get_race(race_name)
-        print(f"{i}. {race_name} ({race_config.description})")
+    # Use enumerate and list comprehension for displaying race options
+    race_options = [f"{i}. {race_name} ({get_race(race_name).description})" 
+                   for i, race_name in enumerate(race_names, 1)]
+    print('\\n'.join(race_options))
     
     race_choice_index = get_valid_menu_choice(
         f"\nEnter choice (1-{len(race_names)}): ",
@@ -95,103 +101,205 @@ def display_character(character: Character) -> None:
     print(f"\nHP: {character.hp}")
 
 
-def simple_combat(player: Character) -> bool:
+def goblin_encounter(player: Character) -> str:
     """
-    Run a simple combat encounter against a goblin.
+    Run a combat encounter against a goblin using the Combat system.
     
-    Turn-based combat where the player can attack or flee.
-    Player attacks with d20 vs AC 10, dealing 1d4 damage on hit.
-    Combat continues until goblin is defeated or player flees.
+    Creates a goblin enemy and runs a full combat encounter with
+    proper turn-based mechanics, initiative, and AI behavior.
     
     Args:
         player: The player character in combat
         
     Returns:
-        True if player wins, False if player flees
+        Combat result: "victory", "defeat", or "fled"
         
     Example:
-        >>> victory = simple_combat(hero)
+        >>> result = goblin_encounter(hero)
         A goblin appears!
-        
-        Goblin HP: 5
-        Your turn!
-        1. Attack
-        2. Run away
-        What do you do? 1
-        You hit for 3 damage!
+        === COMBAT BEGINS ===
+        Hero vs Goblin
+        ...
     """
     print("\nA goblin appears!")
-    goblin_hp: int = 5
+    
+    # Create the goblin enemy
+    goblin = Goblin()
+    
+    # Initialize combat
+    combat = Combat(player, goblin)
+    
+    # Run the combat encounter
+    result = combat.run_combat()
+    
+    return result
 
-    while goblin_hp > 0:
-        print(f"\nGoblin HP: {goblin_hp}")
-        print("\nYour turn!")
-        print("1. Attack")
-        print("2. Run away")
-        print()
 
-        choice: str = get_valid_choice(
-            "What do you do? ",
-            ["1", "2"],
-            case_sensitive=False
-        )
-        if choice == "1":
-            attack: int = roll(20, 1)
-            if attack >= 10:
-                damage: int = roll(4, 1)
-                goblin_hp -= damage
-                print(f"You hit for {damage} damage!")
-            else:
-                print("You missed!")
-        elif choice == "2":
-            return False
+def display_weapons_catalog() -> None:
+    """
+    Display available weapons and their properties.
+    """
+    print("\n" + "="*50)
+    print("⚔️  WEAPONS CATALOG ⚔️")
+    print("="*50)
+    
+    for weapon_name, weapon_data in WEAPON_CATALOG.items():
+        print(f"\n{weapon_name.replace('_', ' ').title()}:")
+        print(f"  Damage: {weapon_data['damage_die']}")
+        print(f"  Damage Type: {weapon_data['damage_type']}")
+        
+        if weapon_data['properties']:
+            props = [prop.replace('_', ' ').title() for prop in weapon_data['properties']]
+            print(f"  Properties: {', '.join(props)}")
+        
+        print(f"  Attack Bonus: +{weapon_data['attack_bonus']}")
+        print(f"  Damage Bonus: +{weapon_data['damage_bonus']}")
+    
+    input("\nPress Enter to continue...")
 
-    return True
+
+def display_spells_catalog() -> None:
+    """
+    Display available spells and their effects.
+    """
+    print("\n" + "="*50)
+    print("✨ SPELLS CATALOG ✨")
+    print("="*50)
+    
+    for spell_name, spell_data in SPELL_CATALOG.items():
+        print(f"\n{spell_name.replace('_', ' ').title()} (Level {spell_data['level']}):")
+        print(f"  School: {spell_data['school'].replace('_', ' ').title()}")
+        print(f"  Description: {spell_data['description']}")
+        
+        if spell_data['components']:
+            comps = [comp.replace('_', ' ').upper() for comp in spell_data['components']]
+            print(f"  Components: {', '.join(comps)}")
+    
+    input("\nPress Enter to continue...")
+
+
+def display_weapons_catalog() -> None:
+    """
+    Display available weapons and their properties.
+    """
+    print("\n" + "="*50)
+    print("⚔️  WEAPONS CATALOG ⚔️")
+    print("="*50)
+    
+    for weapon_name, weapon_data in WEAPON_CATALOG.items():
+        print(f"\n{weapon_name.replace('_', ' ').title()}:")
+        print(f"  Damage: {weapon_data['damage_die']}")
+        print(f"  Damage Type: {weapon_data['damage_type']}")
+        
+        if weapon_data['properties']:
+            props = [prop.replace('_', ' ').title() for prop in weapon_data['properties']]
+            print(f"  Properties: {', '.join(props)}")
+        
+        print(f"  Attack Bonus: +{weapon_data['attack_bonus']}")
+        print(f"  Damage Bonus: +{weapon_data['damage_bonus']}")
+    
+    input("\nPress Enter to continue...")
+
+
+def display_spells_catalog() -> None:
+    """
+    Display available spells and their effects.
+    """
+    print("\n" + "="*50)
+    print("✨ SPELLS CATALOG ✨")
+    print("="*50)
+    
+    for spell_name, spell_data in SPELL_CATALOG.items():
+        print(f"\n{spell_name.replace('_', ' ').title()} (Level {spell_data['level']}):")
+        print(f"  School: {spell_data['school'].replace('_', ' ').title()}")
+        print(f"  Description: {spell_data['description']}")
+        
+        if spell_data['components']:
+            comps = [comp.replace('_', ' ').upper() for comp in spell_data['components']]
+            print(f"  Components: {', '.join(comps)}")
+    
+    input("\nPress Enter to continue...")
 
 
 def main() -> None:
     """
-    Main game loop handling character creation and game menu.
+    Main game loop with comprehensive menu options.
     
-    Creates a character once, then provides a menu loop for:
-    - Fighting goblins (simple combat encounters)
-    - Viewing character stats
-    - Quitting the game
+    Provides options for:
+    - Full adventures with progression
+    - Single combat encounters  
+    - Viewing game content (weapons, spells)
+    - Character creation and viewing
     
     Example:
         >>> main()
-        Welcome to D&D Adventure!
-        Enter your character's name: Hero
-        ...
         What would you like to do?
-        1. Fight a goblin
-        2. View character  
-        3. Quit
-        Enter choice (1-3): 1
+        1. Quick Adventure (Auto-generated character)
+        2. Custom Adventure (Create your character)
+        ...
     """
-    player: Character = create_character()
+    # Player might be created later depending on choice
+    player: Character | None = None
 
     while True:
         print("\nWhat would you like to do?")
-        print("1. Fight a goblin")
-        print("2. View character")
-        print("3. Quit")
+        print("1. Quick Adventure (Auto-generated character)")
+        print("2. Custom Adventure (Create your character)")
+        print("3. Single Goblin Fight (Classic mode)")
+        print("4. View Sample Weapons")
+        print("5. View Sample Spells")
+        print("6. View Character (if created)")
+        print("7. Quit")
 
         choice_num: int = get_valid_menu_choice(
-            "Enter choice (1-3): ",
-            3,
-            ["Fight a goblin", "View character", "Quit"]
+            "Enter choice (1-7): ",
+            7,
+            ["Quick Adventure", "Custom Adventure", "Single Fight", "View Weapons", "View Spells", "View Character", "Quit"]
         )
 
         if choice_num == 1:
-            victory: bool = simple_combat(player)
-            if victory:
-                print("You defeated the goblin!")
-            else:
-                print("You ran away!")
+            # Quick Adventure
+            adventure = create_quick_adventure()
+            adventure.start_adventure()
+            
         elif choice_num == 2:
-            display_character(player)
+            # Custom Adventure
+            adventure = create_custom_adventure()
+            adventure.start_adventure()
+            
         elif choice_num == 3:
+            # Single goblin fight (classic mode)
+            if not player:
+                print("\nCreating a character for single combat...")
+                player = create_character()
+            
+            result: str = goblin_encounter(player)
+            if result == "victory":
+                print("\nYou emerged victorious!")
+            elif result == "defeat":
+                print("\nYou have been defeated...")
+                print("Game Over!")
+                break
+            elif result == "fled":
+                print("\nYou managed to escape!")
+                
+        elif choice_num == 4:
+            # View sample weapons
+            display_weapons_catalog()
+            
+        elif choice_num == 5:
+            # View sample spells
+            display_spells_catalog()
+            
+        elif choice_num == 6:
+            # View character
+            if player:
+                display_character(player)
+            else:
+                print("\nNo character created yet! Try option 2 or 3.")
+                
+        elif choice_num == 7:
+            # Quit
             break
 
 

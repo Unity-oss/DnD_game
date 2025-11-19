@@ -120,8 +120,5 @@ class SpellBook:
             >>> for spell in available:
             ...     print(f"Can cast: {spell.name} (level {spell.level})")
         """
-        available: List[Spell] = []
-        for spell in self.spells:
-            if spell.level <= spell_level:
-                available.append(spell)
+        available: List[Spell] = [spell for spell in self.spells if spell.level <= spell_level]
         return available

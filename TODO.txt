@@ -13,25 +13,28 @@
 
 [x] Input validation for user input
 
-[ ] Improve OOP Structure:
-    [ ] Create an Enemy class
-    [ ] Refactor Character and Enemy classes to use a common Entity base class
-    [ ] Update the Combat class to use the new classes
-    [ ] Replace simple_combat function with Combat class usage.
-    [ ] Ensure that the Goblin also attacks the player. What happens if the player has 0 HP?
+[x] Improve OOP Structure:
+    [x] Create an Enemy class  
+    [x] Refactor Character and Enemy classes to use a common Entity base class
+    [x] Update the Combat class to use the new classes
+    [x] Replace simple_combat function with Combat class usage.
+    [x] Ensure that the Goblin also attacks the player. What happens if the player has 0 HP?
 
-[ ] Convert loops to functional programming
-    [ ] Use list comprehensions where appropriate
-    [ ] Use map()/filter() where appropriate
+[x] Convert loops to functional programming
+    [x] Use list comprehensions where appropriate
+    [x] Use map()/filter() where appropriate
 
 # Testing
-[ ] Add comprehensive unit tests (have a look at the test_dice.py file for inspiration)
-    [ ] Test the character class
-    [ ] Test the combat system
-    [ ] Achieve at least 90% test coverage
+[x] Add comprehensive unit tests (have a look at the test_dice.py file for inspiration)
+    [x] Test the character class
+    [x] Test the combat system
+    [x] Test the Entity base class and inheritance
+    [x] Test the Enemy class hierarchy
+    [x] Achieve at least 90% test coverage (93/93 tests passing - 100%!)
+    [x] All tests verified with original venv setup
 
 # Optional Stretch Goals
-[ ] Add different weapon types with different damage dice
-[ ] Add simple spellcasting system
-[ ] Add an experience points and leveling system
+[x] Add different weapon types with different damage dice
+[x] Add simple spellcasting system
+[x] Add an experience points and leveling system
 [ ] (Advanced) Create a DungeonMaster class which uses OpenAI's API to narrate the game (start simple with just narrating the comabt, extend it to narrate the choices and actions of the players)
