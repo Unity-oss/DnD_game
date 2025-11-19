@@ -14,6 +14,12 @@ from dndgame.enemy import Goblin
 from dndgame.adventure import create_quick_adventure, create_custom_adventure
 from dndgame.weapons import WEAPON_CATALOG
 from dndgame.magic import SPELL_CATALOG
+from dndgame.dungeon_master import create_dungeon_master, NarrativeStyle
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 
 def create_character() -> Character:
@@ -221,6 +227,57 @@ def display_spells_catalog() -> None:
     input("\nPress Enter to continue...")
 
 
+def setup_dungeon_master() -> None:
+    """
+    Set up AI-powered narration for the game.
+    
+    Returns:
+        Configured DungeonMaster or None if setup fails/skipped
+    """
+    print("\n" + "="*60)
+    print("🎭 AI DUNGEON MASTER SETUP 🎭")
+    print("="*60)
+    
+    print("The AI Dungeon Master provides immersive narration for your adventure!")
+    print("It uses OpenAI's GPT to describe combat, spells, and story events.")
+    print("\nNote: This requires a valid OpenAI API key in the .env file.")
+    
+    # Check if API key is available
+    api_key = os.getenv('OPENAI_API_KEY')
+    if not api_key:
+        print("❌ No OPENAI_API_KEY found in .env file!")
+        print("Please add your OpenAI API key to the .env file:")
+        print("OPENAI_API_KEY=your_api_key_here")
+        input("\nPress Enter to continue without AI narration...")
+        return None
+    
+    use_dm = get_valid_choice("\nWould you like to enable AI narration? (y/n): ", ["y", "n", "yes", "no"])
+    
+    if use_dm.lower() in ["n", "no"]:
+        print("Continuing without AI narration.")
+        return None
+    
+    # Choose narrative style
+    print("\nChoose your preferred narrative style:")
+    styles = ["classic", "epic", "dark", "humorous", "detailed"]
+    for i, style in enumerate(styles, 1):
+        print(f"{i}. {style.title()}")
+    
+    style_choice = get_valid_choice("Enter choice (1-5): ", ["1", "2", "3", "4", "5"])
+    style_name = styles[int(style_choice) - 1]
+    
+    # Create DungeonMaster using .env API key
+    dm = create_dungeon_master(api_key, style_name)
+    
+    if dm:
+        print(f"\n🎉 AI Dungeon Master configured with {style_name} style!")
+        print("Your adventure will now include immersive AI narration!")
+        return dm
+    else:
+        print("❌ Failed to set up AI Dungeon Master. Continuing without narration.")
+        return None
+
+
 def main() -> None:
     """
     Main game loop with comprehensive menu options.
@@ -240,31 +297,53 @@ def main() -> None:
     """
     # Player might be created later depending on choice
     player: Character | None = None
+    dungeon_master = None  # AI narrator
+    
+    # Welcome message
+    print("\n" + "="*60)
+    print("🗡️  WELCOME TO D&D ADVENTURE ENHANCED! ⚔️")
+    print("="*60)
+    print("Features:")
+    print("• Weapon system with 12+ weapon types")
+    print("• Spellcasting system with 8+ spells")
+    print("• Experience and leveling (1-10)")
+    print("• Full adventure campaigns")
+    print("• Turn-based combat with strategy")
+    print("• 🆕 AI-powered narration with OpenAI!")
+    print("="*60)
 
     while True:
+        ai_status = "🎭 Enabled" if dungeon_master else "❌ Not setup"
         print("\nWhat would you like to do?")
         print("1. Quick Adventure (Auto-generated character)")
         print("2. Custom Adventure (Create your character)")
         print("3. Single Goblin Fight (Classic mode)")
-        print("4. View Sample Weapons")
-        print("5. View Sample Spells")
-        print("6. View Character (if created)")
-        print("7. Quit")
+        print(f"4. Setup AI Dungeon Master ({ai_status})")
+        print("5. View Sample Weapons")
+        print("6. View Sample Spells")
+        print("7. View Character (if created)")
+        print("8. Quit")
 
         choice_num: int = get_valid_menu_choice(
-            "Enter choice (1-7): ",
-            7,
-            ["Quick Adventure", "Custom Adventure", "Single Fight", "View Weapons", "View Spells", "View Character", "Quit"]
+            "Enter choice (1-8): ",
+            8,
+            ["Quick Adventure", "Custom Adventure", "Single Fight", "Setup AI", "View Weapons", "View Spells", "View Character", "Quit"]
         )
 
         if choice_num == 1:
             # Quick Adventure
             adventure = create_quick_adventure()
+            if dungeon_master:
+                adventure.dungeon_master = dungeon_master
+                adventure.use_narration = True
             adventure.start_adventure()
             
         elif choice_num == 2:
             # Custom Adventure
             adventure = create_custom_adventure()
+            if dungeon_master:
+                adventure.dungeon_master = dungeon_master
+                adventure.use_narration = True
             adventure.start_adventure()
             
         elif choice_num == 3:
@@ -273,7 +352,10 @@ def main() -> None:
                 print("\nCreating a character for single combat...")
                 player = create_character()
             
-            result: str = goblin_encounter(player)
+            # Use DungeonMaster for single combat too
+            combat = Combat(player, Goblin(), dungeon_master)
+            result = combat.run_combat()
+            
             if result == "victory":
                 print("\nYou emerged victorious!")
             elif result == "defeat":
@@ -284,21 +366,27 @@ def main() -> None:
                 print("\nYou managed to escape!")
                 
         elif choice_num == 4:
+            # Setup AI Dungeon Master
+            dm = setup_dungeon_master()
+            if dm:
+                dungeon_master = dm
+                
+        elif choice_num == 5:
             # View sample weapons
             display_weapons_catalog()
             
-        elif choice_num == 5:
+        elif choice_num == 6:
             # View sample spells
             display_spells_catalog()
             
-        elif choice_num == 6:
+        elif choice_num == 7:
             # View character
             if player:
                 display_character(player)
             else:
                 print("\nNo character created yet! Try option 2 or 3.")
                 
-        elif choice_num == 7:
+        elif choice_num == 8:
             # Quit
             break
 

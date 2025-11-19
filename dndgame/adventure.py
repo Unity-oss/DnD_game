@@ -14,6 +14,7 @@ from dndgame.combat import Combat
 from dndgame.weapons import get_weapon, WEAPON_CATALOG
 from dndgame.leveling import ExperienceManager
 from dndgame.input_validation import get_valid_choice
+from dndgame.dungeon_master import DungeonMaster, NarrativeStyle, create_dungeon_master
 
 
 class Adventure:
@@ -24,17 +25,20 @@ class Adventure:
     showcase weapons, spellcasting, and character progression.
     """
     
-    def __init__(self, character: Character) -> None:
+    def __init__(self, character: Character, dungeon_master: Optional[DungeonMaster] = None) -> None:
         """
         Initialize a new adventure.
         
         Args:
             character: The player character for this adventure
+            dungeon_master: Optional AI narrator for enhanced storytelling
         """
         self.character = character
         self.current_encounter = 0
         self.encounters_completed = 0
         self.xp_manager = ExperienceManager()
+        self.dungeon_master = dungeon_master
+        self.use_narration = dungeon_master is not None
     
     def start_adventure(self) -> None:
         """
@@ -140,8 +144,18 @@ class Adventure:
             print("\n" + self.character.get_character_sheet())
             input("\nPress Enter to continue...")
         
-        # Start combat
-        combat = Combat(self.character, enemy)
+        # Start combat with DungeonMaster if available
+        combat = Combat(self.character, enemy, self.dungeon_master)
+        
+        # Generate adventure narration for the encounter
+        if self.use_narration and self.dungeon_master:
+            encounter_narration = self.dungeon_master.narrate_player_action(
+                self.character.name,
+                f"enters the encounter '{encounter['name']}'",
+                encounter['description']
+            )
+            print(f"\n🎭 {encounter_narration}")
+        
         result = combat.run_combat()
         
         if result == "victory":
