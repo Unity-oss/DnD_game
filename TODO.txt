@@ -37,4 +37,4 @@
 [x] Add different weapon types with different damage dice
 [x] Add simple spellcasting system
 [x] Add an experience points and leveling system
-[ ] (Advanced) Create a DungeonMaster class which uses OpenAI's API to narrate the game (start simple with just narrating the comabt, extend it to narrate the choices and actions of the players)
+[x] (Advanced) Create a DungeonMaster class which uses OpenAI's API to narrate the game (start simple with just narrating the comabt, extend it to narrate the choices and actions of the players)
