@@ -1,17 +1,17 @@
 # Refactoring
-[ ] Add comprehensive type hints and make mypy pass in strict mode (`mypy dndgame --strict`)
-    [ ] Add proper types for all class attributes
-    [ ] Add return types and parameter types for all methods
-    [ ] Fix any type-related issues mypy finds
+[x] Add comprehensive type hints and make mypy pass in strict mode (`mypy dndgame --strict`)
+    [x] Add proper types for all class attributes
+    [x] Add return types and parameter types for all methods
+    [x] Fix any type-related issues mypy finds
 
-[ ] Add complete docstrings
-    [ ] Class docstrings explaining purpose and attributes
-    [ ] Method docstrings with parameters and return types
-    [ ] Add examples in docstrings where helpful
+[x] Add complete docstrings
+    [x] Class docstrings explaining purpose and attributes
+    [x] Method docstrings with parameters and return types
+    [x] Add examples in docstrings where helpful
 
-[ ] Code is not optimized for adding a new character race. Fix this, and add a new character.
+[x] Code is not optimized for adding a new character race. Fix this, and add a new character.
 
-[ ] Input validation for user input
+[x] Input validation for user input
 
 [ ] Improve OOP Structure:
     [ ] Create an Enemy class
