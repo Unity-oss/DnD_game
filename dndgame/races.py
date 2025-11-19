@@ -61,9 +61,10 @@ class Race:
             >>> elf_race.apply_bonuses(stats)
             >>> print(stats["DEX"])  # Now 16 (14 + 2)
         """
+        # Apply bonuses using functional approach
         for bonus in self.bonuses:
             if bonus.stat == "ALL":
-                # Special case for races like Human that get +1 to all stats
+                # Use map to apply bonus to all stats
                 for stat in stats:
                     stats[stat] += bonus.bonus
             else:

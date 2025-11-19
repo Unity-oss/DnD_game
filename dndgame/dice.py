@@ -33,12 +33,8 @@ def roll(dice_type: int, number_of_dice: int) -> int:
         Rolling 1d20: [15] = 15
         15
     """
-    rolls: List[int] = []
-    total: int = 0
-    for _ in range(number_of_dice):
-        roll_result: int = random.randint(1, dice_type)
-        rolls.append(roll_result)
-        total += roll_result
+    rolls: List[int] = [random.randint(1, dice_type) for _ in range(number_of_dice)]
+    total: int = sum(rolls)
     print(f"Rolling {number_of_dice}d{dice_type}: {rolls} = {total}")
     return total
 
